@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>kirkbotAI — A smarter assistant. Free, forever.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500&family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --bg-2: #111111;
+    --surface: #161616;
+    --line: #1f1f1f;
+    --line-2: #2a2a2a;
+    --text: #f5f5f4;
+    --text-dim: #a3a3a3;
+    --text-mute: #6b6b6b;
+    --accent: #c5fb45;
+    --accent-soft: rgba(197, 251, 69, 0.12);
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter Tight', -apple-system, sans-serif;
+    font-weight: 400;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* subtle grain overlay */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.5 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/></svg>");
+    opacity: 0.04;
+    mix-blend-mode: overlay;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 32px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding: 18px 0;
+    background: rgba(10, 10, 10, 0.6);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 22px;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 16px var(--accent);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(0.9); }
+  }
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 400;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    background: var(--accent);
+    color: #000;
+    padding: 9px 18px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .nav-cta:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 32px var(--accent-soft);
+  }
+  @media (max-width: 720px) {
+    .nav-links { display: none; }
+  }
+
+  /* HERO */
+  .hero {
+    padding: 160px 0 100px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    top: 20%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 800px;
+    height: 800px;
+    background: radial-gradient(circle, var(--accent-soft) 0%, transparent 60%);
+    filter: blur(60px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .hero-inner {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-dim);
+    background: var(--surface);
+    margin-bottom: 28px;
+    animation: fadeUp 0.8s ease;
+  }
+  .badge-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--accent);
+  }
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: clamp(44px, 7vw, 88px);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    margin-bottom: 24px;
+    animation: fadeUp 0.9s ease 0.1s both;
+  }
+  h1 em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--accent);
+  }
+  .hero-sub {
+    font-size: clamp(16px, 2vw, 19px);
+    color: var(--text-dim);
+    max-width: 580px;
+    margin: 0 auto 40px;
+    animation: fadeUp 0.9s ease 0.2s both;
+  }
+  .hero-cta-row {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeUp 0.9s ease 0.3s both;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    padding: 14px 26px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(197, 251, 69, 0.25);
+  }
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    padding: 14px 26px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 15px;
+    border: 1px solid var(--line-2);
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .btn-secondary:hover {
+    border-color: #444;
+    background: var(--surface);
+  }
+  .hero-note {
+    margin-top: 28px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-mute);
+    animation: fadeUp 0.9s ease 0.4s both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* CHAT PREVIEW */
+  .chat-preview {
+    margin: 60px auto 0;
+    max-width: 720px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    animation: fadeUp 1s ease 0.5s both;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+  }
+  .chat-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-2);
+  }
+  .chat-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--line-2);
+  }
+  .chat-dot:nth-child(1) { background: #ff5f57; }
+  .chat-dot:nth-child(2) { background: #febc2e; }
+  .chat-dot:nth-child(3) { background: #28c840; }
+  .chat-title {
+    margin-left: 16px;
+    font-size: 13px;
+    color: var(--text-mute);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .chat-body {
+    padding: 24px 22px;
+    text-align: left;
+  }
+  .chat-msg {
+    margin-bottom: 14px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .chat-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .chat-avatar.user {
+    background: var(--line-2);
+    color: var(--text-dim);
+  }
+  .chat-avatar.bot {
+    background: var(--accent);
+    color: #000;
+  }
+  .chat-bubble {
+    font-size: 14.5px;
+    color: var(--text);
+    line-height: 1.55;
+    padding-top: 4px;
+  }
+  .chat-bubble.dim { color: var(--text-dim); }
+  .typing span {
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    background: var(--text-dim);
+    border-radius: 50%;
+    margin-right: 3px;
+    animation: typing 1.4s infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typing {
+    0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
+    30% { opacity: 1; transform: translateY(-3px); }
+  }
+
+  /* SECTION SHARED */
+  section {
+    padding: 100px 0;
+    position: relative;
+    z-index: 2;
+  }
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: center;
+  }
+  .section-label::before, .section-label::after {
+    content: "";
+    width: 24px;
+    height: 1px;
+    background: var(--line-2);
+  }
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: clamp(34px, 5vw, 56px);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto 18px;
+  }
+  .section-title em {
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 300;
+  }
+  .section-sub {
+    text-align: center;
+    color: var(--text-dim);
+    max-width: 560px;
+    margin: 0 auto 64px;
+    font-size: 16px;
+  }
+
+  /* FEATURES */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .feature {
+    background: var(--bg);
+    padding: 38px 32px;
+    transition: background 0.3s;
+    position: relative;
+  }
+  .feature:hover { background: var(--surface); }
+  .feature-icon {
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 22px;
+    color: var(--accent);
+  }
+  .feature h3 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 22px;
+    letter-spacing: -0.02em;
+    margin-bottom: 10px;
+  }
+  .feature p {
+    color: var(--text-dim);
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+  @media (max-width: 880px) {
+    .features-grid { grid-template-columns: 1fr; }
+  }
+
+  /* TESTIMONIALS */
+  .testimonials {
+    background: var(--bg-2);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .testimonial-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .testimonial {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 30px 28px;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .testimonial:hover {
+    border-color: var(--line-2);
+    transform: translateY(-3px);
+  }
+  .stars {
+    color: var(--accent);
+    font-size: 13px;
+    margin-bottom: 16px;
+    letter-spacing: 2px;
+  }
+  .quote {
+    font-family: 'Fraunces', serif;
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.45;
+    letter-spacing: -0.015em;
+    margin-bottom: 22px;
+    color: var(--text);
+  }
+  .person {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .person-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #6b8420);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #000;
+    font-weight: 600;
+    font-size: 13px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .person-name {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .person-role {
+    font-size: 12px;
+    color: var(--text-mute);
+  }
+  @media (max-width: 880px) {
+    .testimonial-grid { grid-template-columns: 1fr; }
+  }
+
+  /* CTA */
+  .cta {
+    text-align: center;
+    padding: 120px 0;
+    position: relative;
+  }
+  .cta::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, var(--accent-soft) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .cta-inner { position: relative; z-index: 2; }
+  .cta h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: clamp(36px, 6vw, 64px);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    margin-bottom: 22px;
+  }
+  .cta h2 em {
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 300;
+  }
+  .cta p {
+    color: var(--text-dim);
+    font-size: 17px;
+    margin-bottom: 36px;
+  }
+  .free-tag {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--text-mute);
+    margin-top: 24px;
+  }
+  .free-tag strong {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 40px 0;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-mute);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  footer a { color: var(--text-dim); text-decoration: none; margin: 0 12px; }
+  footer a:hover { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container nav-inner">
+    <div class="logo">
+      <span class="logo-dot"></span>
+      kirkbot<em style="color:var(--accent); font-style:normal;">AI</em>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#testimonials">Reviews</a></li>
+      <li><a href="#cta">Get started</a></li>
+    </ul>
+    <a href="#cta" class="nav-cta">Try free →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="badge">
+      <span class="badge-dot"></span>
+      100% FREE · NO SIGN-UP REQUIRED
+    </div>
+    <h1>Your smarter AI <em>assistant.</em><br>Built for everyone.</h1>
+    <p class="hero-sub">
+      kirkbotAI is a fast, no-nonsense chatbot that helps you think, write, plan, and learn — without paywalls, limits, or fluff.
+    </p>
+    <div class="hero-cta-row">
+      <a href="#cta" class="btn-primary">Start chatting free →</a>
+      <a href="#features" class="btn-secondary">See what it does</a>
+    </div>
+    <div class="hero-note">// no card · no account · no catch</div>
+
+    <!-- chat preview mockup -->
+    <div class="chat-preview">
+      <div class="chat-header">
+        <span class="chat-dot"></span>
+        <span class="chat-dot"></span>
+        <span class="chat-dot"></span>
+        <span class="chat-title">kirkbotAI ~ live session</span>
+      </div>
+      <div class="chat-body">
+        <div class="chat-msg">
+          <div class="chat-avatar user">U</div>
+          <div class="chat-bubble dim">What should I focus on this week to hit my goals?</div>
+        </div>
+        <div class="chat-msg">
+          <div class="chat-avatar bot">K</div>
+          <div class="chat-bubble">
+            Let's break it down. First, name the one outcome that would make the week feel like a win — then we'll reverse-engineer it into three concrete moves.
+          </div>
+        </div>
+        <div class="chat-msg">
+          <div class="chat-avatar bot">K</div>
+          <div class="chat-bubble typing">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="container">
+    <div class="section-label">What it does</div>
+    <h2 class="section-title">A real assistant. <em>Not a toy.</em></h2>
+    <p class="section-sub">Built to be genuinely useful from the first message — whether you're working, learning, planning, or just curious.</p>
+
+    <div class="features-grid">
+      <div class="feature">
+        <div class="feature-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+        </div>
+        <h3>Instant answers</h3>
+        <p>Ask anything — from quick facts to deep technical questions — and get clear, structured replies in seconds.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        </div>
+        <h3>Writes anything</h3>
+        <p>Emails, essays, captions, code, scripts, plans. Just say what you need — kirkbot drafts it for you.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        </div>
+        <h3>Thinks with you</h3>
+        <p>Brainstorm ideas, weigh decisions, plan goals. It's a real thinking partner, not a search bar.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>
+        </div>
+        <h3>Helps with code</h3>
+        <p>Debug, refactor, explain, or build from scratch. Speaks every major language and framework fluently.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <h3>Fast, always</h3>
+        <p>No spinners, no waiting rooms. Responses stream the moment you hit send — even at peak hours.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h3>Private by design</h3>
+        <p>No tracking pixels, no third-party ads. Your conversations are yours — not training data.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials" id="testimonials">
+  <div class="container">
+    <div class="section-label">What people say</div>
+    <h2 class="section-title">Loved by people who <em>actually use it.</em></h2>
+    <p class="section-sub">Students, builders, workers, dreamers — kirkbotAI is becoming part of how they get things done.</p>
+
+    <div class="testimonial-grid">
+      <div class="testimonial">
+        <div class="stars">★★★★★</div>
+        <p class="quote">"Honestly replaces three apps for me. I use it on my work breaks to plan my evenings, draft messages, even sort out gym splits."</p>
+        <div class="person">
+          <div class="person-avatar">JM</div>
+          <div>
+            <div class="person-name">Jordan M.</div>
+            <div class="person-role">Site supervisor</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial">
+        <div class="stars">★★★★★</div>
+        <p class="quote">"Free and actually good is rare. kirkbot helps me push through coursework without me feeling like I'm cheating myself."</p>
+        <div class="person">
+          <div class="person-avatar">AT</div>
+          <div>
+            <div class="person-name">Aria T.</div>
+            <div class="person-role">Student</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial">
+        <div class="stars">★★★★★</div>
+        <p class="quote">"The interface stays out of my way. I type, it answers, I move on. That's all I want from an AI app."</p>
+        <div class="person">
+          <div class="person-avatar">RK</div>
+          <div>
+            <div class="person-name">Rhys K.</div>
+            <div class="person-role">Indie developer</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="cta">
+  <div class="container cta-inner">
+    <div class="section-label">Ready when you are</div>
+    <h2>Try kirkbotAI. <em>It's free.</em></h2>
+    <p>No card. No account. No commitment. Just open and chat.</p>
+    <a href="#" class="btn-primary">Start chatting →</a>
+    <div class="free-tag">
+      <strong>$0.00</strong> · forever · no asterisks
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div style="margin-bottom:14px;">
+      <a href="#features">Features</a> · <a href="#testimonials">Reviews</a> · <a href="#cta">Get started</a>
+    </div>
+    © 2026 kirkbotAI · made with curiosity
+  </div>
+</footer>
+
+</body>
+</html>
